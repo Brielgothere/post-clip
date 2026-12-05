@@ -1,6 +1,6 @@
 ---
 name: post-clip
-description: Post a finished clip as a YouTube Short and/or Instagram Reel (title from the user, description written from the video, hashtags/tags from a campaign requirements file), optionally submit the links to a Whop Content Rewards campaign, and walk the user through connecting their YouTube and Instagram accounts. Use whenever the user wants to post, upload, publish or "drop" a clip/short/reel, submit a clip to Whop Content Rewards / a clipping campaign, or set up / connect / add an account for post-clip — even if they only mention one of those steps.
+description: Post a finished clip as a YouTube Short, Instagram Reel and/or TikTok (title from the user, description written from the video, hashtags/tags from a campaign requirements file), optionally submit the links to a Whop Content Rewards campaign, and walk the user through connecting their YouTube and Instagram accounts. Use whenever the user wants to post, upload, publish or "drop" a clip/short/reel/TikTok, submit a clip to Whop Content Rewards / a clipping campaign, or set up / connect / add an account for post-clip — even if they only mention one of those steps.
 ---
 
 # post-clip
@@ -65,7 +65,7 @@ Ask only for what's missing, in one message:
 |---|---|
 | Clip | Local .mp4/.mov. Check it exists; get duration and size with ffprobe. |
 | Title | Use it word for word. |
-| Where | YouTube, Instagram or both — and which account if they have several. |
+| Where | YouTube, Instagram, TikTok or any mix — and which account if they have several. |
 | Requirements file / campaign brief | Path, or look next to the clip for `requirements*`, `reqs*`, `campaign*`, `brief*`, `caption*`. Optional if they're not posting for a campaign. |
 | Whop campaign link | Only if they want it submitted. |
 
@@ -98,6 +98,7 @@ Description: <full text>
 Hashtags:    #...      Tags: YouTube @...  Instagram @...
 YouTube:     <channel>  · Public · Not made for kids · tags: a, b, c
 Instagram:   @<account> · Reel · shown on grid
+TikTok:      @<account> · Everyone (browser)
 Whop:        <campaign link or "not submitting">
 ```
 
@@ -132,6 +133,26 @@ Before posting, check `<clip>.posted.txt` next to the clip; if it exists, warn t
 
 Never retry a failed upload blindly — check the account first (via the API or profile) so the clip isn't posted twice.
 
+## 5b. Post to TikTok
+
+TikTok posts go through **TikTok Studio** in a browser. (TikTok's official API keeps posts private until the app passes an audit, so the browser is the practical route.) Add `TikTok: @<account> · Everyone` to the step 3 approval.
+
+**First time:** run `py "<skill dir>/scripts/tiktok_studio.py" --login`. A Chrome window opens; the user logs into TikTok there (Claude never types the password) and it closes by itself. That window has its own profile in `~/.post-clip/tiktok-chrome`, so it stays logged in. `--check` shows the account. Extra account: `--account <nickname>` on every command, `--login --account <nickname>` once.
+
+**Posting** (no file picker, no size limit):
+1. Write the caption to `<scratch>/tt_caption.txt` (UTF-8).
+2. Run in the background with `-u`:
+   ```bash
+   py -u "<skill dir>/scripts/tiktok_studio.py" --file "<clip>" --caption-file "<scratch>/tt_caption.txt" --expect <username>
+   ```
+3. Stderr shows `account: @<name>`, `caption: matches`, `who can watch: Everyone`, `upload finished`, `clicked Post`. Last line is JSON `{url, account}`.
+4. It refuses to post if the typed caption doesn't match, visibility isn't Everyone, or the account isn't `--expect`. Tell the user; `--force` only with their OK.
+5. `--dry-run` does everything except Post and leaves the window open for a look.
+6. "Post was submitted, but…" → don't rerun; check the profile first.
+7. Batches: one clip per run; ask before more than ~5 in a quick burst.
+
+**Fallback (Claude in Chrome extension):** open `https://www.tiktok.com/tiktokstudio/upload`, attach with `file_upload` (under 10 MB only, otherwise ask the user to pick the file), clear the pre-filled file name, type the caption pressing Escape after each `#tag`/`@mention`, check Everyone, Post, copy the `/@user/video/<id>` link.
+
 ## 6. Whop Content Rewards (optional)
 
 Needs the Claude in Chrome extension and the user logged into Whop. **Content Rewards only accepts posts within ~30 minutes of posting**, so go straight there.
@@ -144,6 +165,7 @@ Needs the Claude in Chrome extension and the user logged into Whop. **Content Re
 ```
 ✅ YouTube Short:  https://youtube.com/shorts/...   (<channel>)
 ✅ Instagram Reel: https://www.instagram.com/reel/... (@account)
+✅ TikTok:         https://www.tiktok.com/@user/video/... (@user)
 ✅ Whop: submitted / not submitted
 ```
 Save the same lines to `<clip>.posted.txt` next to the clip (or one `posted_<date>.txt` for a batch).

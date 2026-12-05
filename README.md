@@ -1,6 +1,6 @@
 # post-clip — a Claude Code skill
 
-Post your clips to **YouTube Shorts** and **Instagram Reels** just by asking Claude:
+Post your clips to **YouTube Shorts**, **Instagram Reels** and **TikTok** just by asking Claude:
 
 > "post `C:\clips\funny.mp4` to YouTube and Instagram, title: *He did NOT see that coming 😭*, requirements are in `brief.txt`"
 
@@ -40,6 +40,8 @@ Claude checks what's installed, then guides you one step at a time to connect Yo
 
 Prefer to read it yourself? The guides are in [`docs/SETUP_YOUTUBE.md`](docs/SETUP_YOUTUBE.md) and [`docs/SETUP_INSTAGRAM.md`](docs/SETUP_INSTAGRAM.md).
 
+**TikTok:** say **"connect TikTok"**. A Chrome window opens, you log into TikTok once, and from then on Claude posts there by itself (needs Google Chrome installed).
+
 Adding a second account later: **"connect another Instagram account"** (or YouTube).
 
 > 🔒 **Never paste tokens or passwords into the chat.** When it's time to save an Instagram token, Claude opens a small program that hides what you paste. Your logins are stored only on your computer in `~/.post-clip/` — never in this folder and never uploaded anywhere.
@@ -48,6 +50,7 @@ Adding a second account later: **"connect another Instagram account"** (or YouTu
 - "post this clip on YouTube and Instagram" (give the path, title, and campaign brief if there is one)
 - "post clips 1–5 on Instagram using captions.md — match each clip to its caption"
 - "post this on my second Instagram" (after connecting it with a nickname)
+- "post this on TikTok too"
 - "check my post-clip accounts"
 
 Claude always shows you the exact title, caption, hashtags and target accounts first, and waits for your **yes** before anything goes public.
@@ -55,7 +58,7 @@ Claude always shows you the exact title, caption, hashtags and target accounts f
 ## Optional extras
 - **ffmpeg** (lets Claude look at frames of your clip): Windows `winget install Gyan.FFmpeg` · Mac `brew install ffmpeg`
 - **whisper** (lets Claude hear what's said, for better descriptions): `py -m pip install openai-whisper` (Mac: `pip3 install openai-whisper`)
-- **Claude in Chrome** extension — only needed for submitting to Whop Content Rewards or the browser fallback.
+- **Claude in Chrome** extension — only needed for Whop Content Rewards and the browser fallback.
 
 ## Update
 ```powershell
